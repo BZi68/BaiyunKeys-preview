@@ -93,7 +93,7 @@ struct BaiyunKeysShortcuts: AppShortcutsProvider {
             phrases: [
                 "用\(.applicationName)开门",
                 "\(.applicationName)开门",
-                "打开门禁"
+                "用\(.applicationName)打开门禁"
             ],
             shortTitle: "开门",
             systemImageName: "lock.open.fill"
