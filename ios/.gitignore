@@ -1,0 +1,7 @@
+*.xcodeproj/
+build/
+Payload/
+*.ipa
+BaiyunKeys/Info.plist
+BaiyunKeys/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+.DS_Store

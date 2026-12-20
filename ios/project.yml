@@ -1,0 +1,43 @@
+name: BaiyunKeys
+options:
+  bundleIdPrefix: com.baiyunkeys
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  BaiyunKeys:
+    type: application
+    platform: iOS
+    sources:
+      - path: BaiyunKeys
+    info:
+      path: BaiyunKeys/Info.plist
+      properties:
+        CFBundleDisplayName: 包子的key
+        CFBundleShortVersionString: "2.5.7"
+        CFBundleVersion: "2"
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Light
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSBluetoothAlwaysUsageDescription: 需要使用蓝牙连接门锁进行开锁
+        NSBluetoothPeripheralUsageDescription: 需要使用蓝牙连接门锁进行开锁
+        UIBackgroundModes:
+          - bluetooth-central
+        CFBundleURLTypes:
+          - CFBundleURLName: com.baiyunkeys.app
+            CFBundleURLSchemes:
+              - baiyunkeys
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.baiyunkeys.app
+        PRODUCT_NAME: BaiyunKeys
+        MARKETING_VERSION: "2.5.7"
+        CURRENT_PROJECT_VERSION: "2"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
