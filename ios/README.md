@@ -44,3 +44,5 @@ open BaiyunKeys.xcodeproj
 
 产物是未签名 IPA，需用 TrollStore / AltStore / SideStore 等工具重签名后安装。
 覆盖安装旧版（同 bundle id）可保留门禁配置；若侧载工具改了 bundle id，则需用备份文本重新导入。
+
+CI: push to master builds unsigned IPA via ios/ci/build.sh
