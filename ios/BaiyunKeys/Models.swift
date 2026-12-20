@@ -30,13 +30,13 @@ static func generateId() -> String {
 
 var displayName: String {
 let name = doorName.trimmingCharacters(in:.whitespacesAndNewlines)
-if!name.isEmpty { return name}
-if!bluetoothName.isEmpty { return bluetoothName}
+if !name.isEmpty { return name}
+if !bluetoothName.isEmpty { return bluetoothName}
 return "未命名门禁"
 }
 
 var isValid: Bool {
-DoorValidator.isValidMac(mac) && DoorValidator.isValidKey(key) &&!bluetoothName.isEmpty
+DoorValidator.isValidMac(mac) && DoorValidator.isValidKey(key) && !bluetoothName.isEmpty
 }
 
 /// 归一化（去空格、转大写、过滤非法字符），返回新值
@@ -48,14 +48,14 @@ bluetoothName: bluetoothName, logEnabled: logEnabled)
 // 兼容旧数据里缺字段的情况
 init(from decoder: Decoder) throws {
 let c = try decoder.container(keyedBy: CodingKeys.self)
-id = (try? c.decode(String.self, forKey:.id))?? DoorConfig.generateId()
-doorName = ((try? c.decode(String.self, forKey:.doorName))?? "")
+id = (try? c.decode(String.self, forKey:.id)) ?? DoorConfig.generateId()
+doorName = ((try? c.decode(String.self, forKey:.doorName)) ?? "")
 .trimmingCharacters(in:.whitespacesAndNewlines)
-mac = DoorValidator.sanitizeMac((try? c.decode(String.self, forKey:.mac))?? "")
-key = DoorValidator.sanitizeKey((try? c.decode(String.self, forKey:.key))?? "")
+mac = DoorValidator.sanitizeMac((try? c.decode(String.self, forKey:.mac)) ?? "")
+key = DoorValidator.sanitizeKey((try? c.decode(String.self, forKey:.key)) ?? "")
 bluetoothName = DoorValidator.sanitizeBluetoothName(
-(try? c.decode(String.self, forKey:.bluetoothName))?? "")
-logEnabled = (try? c.decode(Bool.self, forKey:.logEnabled))?? false
+(try? c.decode(String.self, forKey:.bluetoothName)) ?? "")
+logEnabled = (try? c.decode(Bool.self, forKey:.logEnabled)) ?? false
 }
 }
 
@@ -219,7 +219,7 @@ persist()
 func existsSameName(_ name: String, excludingId: String?) -> Bool {
 let trimmed = name.trimmingCharacters(in:.whitespaces)
 return items.contains {
-$0.id!= excludingId &&
+$0.id != excludingId &&
 $0.doorName.trimmingCharacters(in:.whitespaces) == trimmed
 }
 }
@@ -248,7 +248,7 @@ imported.append(toSave)
 if let first = imported.first {
 currentId = first.id
 }
-if!imported.isEmpty { persist()}
+if !imported.isEmpty { persist()}
 return (imported, duplicates)
 }
 }
@@ -265,12 +265,12 @@ static var logEnabled: Bool { defaults.bool(forKey: "doorLogEnabled")}
 
 static var autoRetryUnlockCount: Int {
 let value = defaults.integer(forKey: "autoRetryUnlockCount")
-return value == 0? 8: min(99, max(1, value))
+return value == 0 ? 8 : min(99, max(1, value))
 }
 
 static var autoRetryUnlockTimeout: Int {
 let value = defaults.integer(forKey: "autoRetryUnlockTimeout")
-return value == 0? 10: min(60, max(3, value))
+return value == 0 ? 10 : min(60, max(3, value))
 }
 }
 
@@ -278,10 +278,10 @@ return value == 0? 10: min(60, max(3, value))
 
 enum BackupCodec {
 static func copyPayload(for config: DoorConfig) -> String {
-let name = config.doorName.isEmpty? "未命名": config.doorName
-let mac = config.mac.isEmpty? "缺失": config.mac
-let key = config.key.isEmpty? "缺失": config.key
-let bluetooth = config.bluetoothName.isEmpty? "缺失": config.bluetoothName
+let name = config.doorName.isEmpty ? "未命名" : config.doorName
+let mac = config.mac.isEmpty ? "缺失" : config.mac
+let key = config.key.isEmpty ? "缺失" : config.key
+let bluetooth = config.bluetoothName.isEmpty ? "缺失" : config.bluetoothName
 return "门禁名称：\(name)\nMAC：\(mac)\nKey：\(key)\n蓝牙名称：\(bluetooth)"
 }
 
@@ -296,8 +296,8 @@ static func parseBackupText(_ text: String) -> [DoorConfig] {
 var blocks: [(name: String, mac: String, key: String, bluetooth: String)] = []
 var current = (name: "", mac: "", key: "", bluetooth: "")
 func pushIfNeeded() {
-if!current.name.isEmpty ||!current.mac.isEmpty ||
-!current.key.isEmpty ||!current.bluetooth.isEmpty {
+if !current.name.isEmpty || !current.mac.isEmpty ||
+!current.key.isEmpty || !current.bluetooth.isEmpty {
 blocks.append(current)
 current = ("", "", "", "")
 }
@@ -318,10 +318,10 @@ current.bluetooth = value
 }
 pushIfNeeded()
 return blocks.compactMap { block in
-let config = DoorConfig(doorName: block.name.isEmpty? "导入门禁": block.name,
+let config = DoorConfig(doorName: block.name.isEmpty ? "导入门禁" : block.name,
 mac: block.mac, key: block.key,
 bluetoothName: block.bluetooth)
-return config.isValid? config: nil
+return config.isValid ? config : nil
 }
 }
 
@@ -370,22 +370,22 @@ let raw = components.queryItems?.first(where: { $0.name == "sharedDoor"})?.value
 let data = raw.data(using:.utf8),
 let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
 (object["v"] as? Int) == 1 else {
-return.invalid
+return .invalid
 }
 let expFromQuery = components.queryItems?
 .first(where: { $0.name == "sharedDoorExp"})?.value.flatMap(Double.init)
 let expFromPayload = (object["exp"] as? NSNumber)?.doubleValue
-guard let expireAt = expFromQuery?? expFromPayload, expireAt > 0 else {
-return.invalid
+guard let expireAt = expFromQuery ?? expFromPayload, expireAt > 0 else {
+return .invalid
 }
 if Date().timeIntervalSince1970 * 1000 >= expireAt {
-return.expired
+return .expired
 }
 let config = DoorConfig(
-doorName: (object["n"] as? String)?? "",
-mac: (object["m"] as? String)?? "",
-key: (object["k"] as? String)?? "",
-bluetoothName: (object["b"] as? String)?? "")
-return config.isValid?.success(config):.invalid
+doorName: (object["n"] as? String) ?? "",
+mac: (object["m"] as? String) ?? "",
+key: (object["k"] as? String) ?? "",
+bluetoothName: (object["b"] as? String) ?? "")
+return config.isValid ? .success(config) : .invalid
 }
 }

@@ -18,12 +18,12 @@ struct ConfigView: View {
 @State private var smsCode = ""
 @State private var fetching = false
 @State private var sendingCode = false
-@State private var hasSession = Keychain.readSession()!= nil
+@State private var hasSession = Keychain.readSession() != nil
 
 // 抓包导入
 @State private var captureText = ""
 @State private var showFileImporter = false
-@State private var hasCaptureCredentials = Keychain.readCaptureCredentials()!= nil
+@State private var hasCaptureCredentials = Keychain.readCaptureCredentials() != nil
 
 // 备份 / 分享
 @State private var showImportSheet = false
@@ -63,15 +63,15 @@ settingsSection
 .navigationTitle("配置")
 .onAppear {
 loadCurrentIntoForm()
-hasSession = Keychain.readSession()!= nil
-hasCaptureCredentials = Keychain.readCaptureCredentials()!= nil
+hasSession = Keychain.readSession() != nil
+hasCaptureCredentials = Keychain.readCaptureCredentials() != nil
 if autoRetryCount == 0 { autoRetryCount = 8}
 if autoRetryTimeout == 0 { autoRetryTimeout = 10}
 }
 .alert("提示", isPresented: $showAlert) {
 Button("知道了", role:.cancel) {}
 } message: {
-Text(alertMessage?? "")
+Text(alertMessage ?? "")
 }
 .alert("请立即备份", isPresented: $showBackupReminder) {
 Button("复制备份") {
@@ -154,7 +154,7 @@ Label("新增门禁", systemImage: "plus.circle")
 // MARK: - 手动编辑
 
 private var editSection: some View {
-Section(editingId == nil? "手动添加": "编辑门禁") {
+Section(editingId == nil ? "手动添加" : "编辑门禁") {
 TextField("门禁名称", text: $doorName)
 TextField("MAC（如 AA:BB:CC:DD:EE:FF）", text: $mac)
 .autocapitalization(.allCharacters)
@@ -167,7 +167,7 @@ TextField("蓝牙名称（必填）", text: $bluetoothName)
 .disableAutocorrection(true)
 Button("保存") { saveForm()}
 .disabled(!canSave)
-if editingId!= nil {
+if editingId != nil {
 Button("删除此门禁", role:.destructive) {
 if let editingId { store.delete(id: editingId)}
 loadCurrentIntoForm()
@@ -189,7 +189,7 @@ if store.existsSameName(name, excludingId: editingId) {
 presentAlert("门禁名称重复，请重新命名后再保存。")
 return
 }
-let config = DoorConfig(id: editingId?? DoorConfig.generateId(),
+let config = DoorConfig(id: editingId ?? DoorConfig.generateId(),
 doorName: name, mac: mac, key: key,
 bluetoothName: bluetoothName,
 logEnabled: logEnabled)
@@ -271,7 +271,7 @@ TextField("手机号", text: $phone)
 HStack {
 TextField("短信验证码", text: $smsCode)
 .keyboardType(.numberPad)
-Button(sendingCode? "发送中…": "发送验证码") {
+Button(sendingCode ? "发送中…" : "发送验证码") {
 sendCode()
 }
 .disabled(sendingCode || phone.count < 11)
@@ -366,7 +366,7 @@ TextEditor(text: $captureText)
 .font(.system(.caption, design:.monospaced))
 HStack {
 Button("从剪贴板粘贴") {
-captureText = UIPasteboard.general.string?? ""
+captureText = UIPasteboard.general.string ?? ""
 }
 Spacer()
 Button("导入 HAR 文件") { showFileImporter = true}
@@ -441,18 +441,18 @@ presentAlert(error.localizedDescription)
 private var backupSection: some View {
 Section("备份与分享") {
 Button("复制备份（可勾选）") {
-exportSelection = Set(store.current.map { [$0.id]}?? [])
+exportSelection = Set(store.current.map { [$0.id]} ?? [])
 showExportSheet = true
 }
 .disabled(store.items.isEmpty)
 Button("粘贴导入备份") {
-importText = UIPasteboard.general.string?? ""
+importText = UIPasteboard.general.string ?? ""
 showImportSheet = true
 }
 Button("分享当前门禁链接") {
 showShareRiskAlert = true
 }
-.disabled(store.current?.isValid!= true)
+.disabled(store.current?.isValid != true)
 }
 }
 
@@ -510,7 +510,7 @@ exportSelection.insert(item.id)
 } label: {
 HStack {
 Image(systemName: exportSelection.contains(item.id)
-? "checkmark.circle.fill": "circle")
+? "checkmark.circle.fill" : "circle")
 .foregroundColor(.blue)
 Text(item.displayName)
 .foregroundColor(.primary)
